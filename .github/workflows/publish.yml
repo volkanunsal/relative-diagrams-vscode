@@ -29,6 +29,26 @@ jobs:
         with:
           node-version: 20
 
+      - name: Bump patch version when reladraw changed
+        if: github.event_name == 'push'
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if ! git diff HEAD^ HEAD -- package.json | grep -E '^[+-][[:space:]]*"reladraw":' >/dev/null; then
+            echo "reladraw did not change, no version bump."
+            exit 0
+          fi
+          if ! git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION is not tagged yet, publishing it without a bump."
+            exit 0
+          fi
+          NEXT=$(node -p "const [major, minor, patch] = '$VERSION'.split('.').map(Number); [major, minor, patch + 1].join('.')")
+          echo "v$VERSION is already tagged, bumping to $NEXT."
+          node -e "const fs = require('fs'); fs.writeFileSync('package.json', fs.readFileSync('package.json', 'utf8').replace('\"version\": \"$VERSION\"', '\"version\": \"$NEXT\"'))"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: bump extension version for reladraw update"
+          git push origin HEAD:main
+
       - name: Check if this version is already published
         id: version_check
         run: |
@@ -72,6 +92,6 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag "v$VERSION"
           git push origin "v$VERSION" || {
-            echo "::error::Tag push failed after a successful publish. v$VERSION is live on the Marketplace but untagged, so the next push touching package.json will retry the publish and fail. Recover manually: git tag v$VERSION $GITHUB_SHA && git push origin v$VERSION"
+            echo "::error::Tag push failed after a successful publish. v$VERSION is live on the Marketplace but untagged, so the next push touching package.json will retry the publish and fail. Recover manually: git tag v$VERSION $(git rev-parse HEAD) && git push origin v$VERSION"
             exit 1
           }
