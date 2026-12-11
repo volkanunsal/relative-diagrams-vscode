@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(__dirname, "..");
@@ -28,5 +28,14 @@ test("README images are absolute, and this repo's own images use the raw.githubu
     if (REPO_OWNED_PATH.test(source)) {
       assert.match(source, RAW_GITHUB_PREFIX, `repo-owned image not on raw.githubusercontent: ${source}`);
     }
+  }
+});
+
+test("no workflow pushes commits onto Dependabot branches", () => {
+  const workflowsDir = join(ROOT, ".github", "workflows");
+  assert.equal(existsSync(join(workflowsDir, "dependabot-auto-version.yml")), false);
+  for (const name of readdirSync(workflowsDir)) {
+    const workflow = readFileSync(join(workflowsDir, name), "utf8");
+    assert.doesNotMatch(workflow, /pull_request_target/, `${name} uses pull_request_target`);
   }
 });
