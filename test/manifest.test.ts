@@ -6,8 +6,8 @@ import { join } from "node:path";
 const ROOT = join(__dirname, "..");
 const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 
-test("pins reladraw to exactly 0.8.0", () => {
-  assert.equal(manifest.dependencies.reladraw, "0.8.0");
+test("pins reladraw to exactly 0.37.0", () => {
+  assert.equal(manifest.dependencies.reladraw, "0.37.0");
 });
 
 test("is licensed Apache-2.0", () => {
@@ -31,7 +31,7 @@ test("contributes a markdown-it plugin", () => {
 
 test("ships the bundled library's notice", () => {
   assert.ok(existsSync(join(ROOT, "NOTICE")));
-  assert.match(readFileSync(join(ROOT, "NOTICE"), "utf8"), /reladraw 0\.8\.0/);
+  assert.match(readFileSync(join(ROOT, "NOTICE"), "utf8"), /reladraw 0\.37\.0/);
 });
 
 test("contributes the preview stylesheet", () => {

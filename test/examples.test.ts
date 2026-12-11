@@ -24,8 +24,8 @@ function renderPage(): string {
   return reladrawPlugin(new MarkdownIt()).render(allExamplesAsMarkdown());
 }
 
-test("the fixture set holds every reladraw 0.8.0 example", () => {
-  assert.equal(exampleFileNames.length, 25);
+test("the fixture set holds every reladraw 0.37.0 example", () => {
+  assert.equal(exampleFileNames.length, 34);
 });
 
 test("every example renders as a diagram with no error card", () => {

@@ -48,6 +48,28 @@ test("every token the reladraw highlighter classifies is matched by the same sco
   assert.ok(checkedSpans > 500, `only ${checkedSpans} spans checked`);
 });
 
+test("the statement rule scopes no keyword as a name and no attribute as a keyword or name", () => {
+  const statementRule = buildGrammar().patterns.find((rule) => rule.captures !== undefined)!;
+  const forbiddenKinds: Record<string, string[]> = { "1": ["attribute"], "2": ["keyword", "attribute"] };
+  for (const line of exampleLines) {
+    const match = new RegExp(statementRule.match, "d").exec(line);
+    if (!match) {
+      continue;
+    }
+    for (const [group, kinds] of Object.entries(forbiddenKinds)) {
+      const range = match.indices![Number(group)];
+      if (!range) {
+        continue;
+      }
+      for (const span of highlightLine(line)) {
+        if (span.start < range[1] && range[0] < span.end) {
+          assert.ok(!kinds.includes(span.kind), `group ${group} covers ${span.kind} "${line.slice(span.start, span.end)}" in: ${line}`);
+        }
+      }
+    }
+  }
+});
+
 test("the committed grammar file matches the generator output", () => {
   const committed = readFileSync(join(__dirname, "..", "syntaxes", "reladraw.tmLanguage.json"), "utf8");
   assert.equal(committed, `${JSON.stringify(buildGrammar(), null, 2)}\n`);

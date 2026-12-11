@@ -12,7 +12,7 @@
       "match": "\"(?:\\\\.|[^\"\\\\])*\"?"
     },
     {
-      "match": "^\\s*((?:diagram|default|style|node|edge)\\b)(?:\\s+((?:[^\\s()\"\\/]|\\/(?!\\/))(?:[^\\s\"\\/]|\\/(?!\\/))*))?",
+      "match": "^\\s*((?:default|guide)\\b(?!:)(?:\\s+guide(?=\\s|$))*(?:\\s+(?:container|region|guide|point|node|leaf|edge)(?=\\s|$))?|(?:description|diagram|default|region|bundle|style|point|guide|node|edge|icon|url)\\b(?!:))(?:\\s+((?!\\S*:(?:\\s|$))(?:[^\\s()\"\\/]|\\/(?!\\/))(?:[^\\s\"\\/]|\\/(?!\\/))*))?",
       "captures": {
         "1": {
           "name": "keyword.control.statement.reladraw"
@@ -24,7 +24,7 @@
     },
     {
       "name": "keyword.operator.arrow.reladraw",
-      "match": "<->|->|<-"
+      "match": "(?:\\[(?:erd-zero-or-many|erd-zero-or-one|erd-one-or-many|odiamond|diamond|erd-one|oarrow|arrow|odot|none|vee|dot|bar|<\\||\\|>|[<>*o|])\\]|\\((?:erd-zero-or-many|erd-zero-or-one|erd-one-or-many|odiamond|diamond|erd-one|oarrow|arrow|odot|none|vee|dot|bar|<\\||\\|>|[<>*o|])\\)|(?:erd-zero-or-many|erd-zero-or-one|erd-one-or-many|odiamond|diamond|erd-one|oarrow|arrow|odot|none|vee|dot|bar|<\\||\\|>|[<>*o|]))?-{1,2}(?:\\[(?:erd-zero-or-many|erd-zero-or-one|erd-one-or-many|odiamond|diamond|erd-one|oarrow|arrow|odot|none|vee|dot|bar|<\\||\\|>|[<>*o|])\\]|\\((?:erd-zero-or-many|erd-zero-or-one|erd-one-or-many|odiamond|diamond|erd-one|oarrow|arrow|odot|none|vee|dot|bar|<\\||\\|>|[<>*o|])\\)|(?:erd-zero-or-many|erd-zero-or-one|erd-one-or-many|odiamond|diamond|erd-one|oarrow|arrow|odot|none|vee|dot|bar|<\\||\\|>|[<>*o|]))?(?=[ \\t]|$)"
     },
     {
       "name": "constant.other.color.reladraw",
@@ -36,7 +36,7 @@
     },
     {
       "name": "keyword.other.relation.reladraw",
-      "match": "\\b(?:bottom-center|right-center|bottom-right|horizontally|above-right|below-right|left-center|bottom-left|above-left|below-left|top-center|vertically|top-right|top-left|between|center|bottom|above|below|right|level|left|with|top|and|of|at|on)\\b"
+      "match": "\\b(?:bottom-center|right-center|bottom-right|above-right|below-right|left-center|bottom-left|above-left|below-left|top-center|horizontal|top-right|top-left|straight|vertical|between|outside|through|center|bottom|across|inside|above|below|right|stays|child|level|left|text|even|with|down|from|each|edge|top|and|leg|of|at|on|up|to)\\b"
     },
     {
       "name": "punctuation.section.group.reladraw",

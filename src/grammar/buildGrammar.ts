@@ -1,4 +1,4 @@
-import { PATTERNS } from "reladraw";
+import { DEFAULT_TARGETS, PATTERNS } from "reladraw";
 
 export interface GrammarRule {
   name?: string;
@@ -25,6 +25,14 @@ export const SCOPE_FOR_KIND = {
   bracket: "punctuation.section.group.reladraw",
 } as const;
 
+const TARGET_WORD = `(?:${[...new Set(DEFAULT_TARGETS.flatMap((target) => target.split(" ")))]
+  .sort((left, right) => right.length - left.length)
+  .join("|")})(?=\\s|$)`;
+
+const STATEMENT = `(?:default|guide)\\b(?!:)(?:\\s+guide(?=\\s|$))*(?:\\s+${TARGET_WORD})?|${PATTERNS.keyword}`;
+
+const NAME = `(?!\\S*:(?:\\s|$))${PATTERNS.word}`;
+
 export function buildGrammar(): Grammar {
   return {
     $schema: "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
@@ -34,7 +42,7 @@ export function buildGrammar(): Grammar {
       { name: SCOPE_FOR_KIND.comment, match: PATTERNS.comment },
       { name: SCOPE_FOR_KIND.string, match: PATTERNS.string },
       {
-        match: `^\\s*(${PATTERNS.keyword})(?:\\s+(${PATTERNS.word}))?`,
+        match: `^\\s*(${STATEMENT})(?:\\s+(${NAME}))?`,
         captures: {
           "1": { name: SCOPE_FOR_KIND.keyword },
           "2": { name: SCOPE_FOR_KIND.name },

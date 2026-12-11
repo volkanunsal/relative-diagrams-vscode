@@ -192,7 +192,7 @@ Relative `url:` links do nothing because the preview only handles clicks on HTML
 
 ### Reladraw syntax
 
-The full language (nodes, edges, placement, styles, icons, themes) is documented at [reladraw.dev](https://reladraw.dev). This extension bundles `reladraw` 0.8.0.
+The full language (nodes, edges, placement, styles, icons, themes) is documented at [reladraw.dev](https://reladraw.dev). This extension bundles `reladraw` 0.37.0.
 
 ## Why each diagram is drawn four times
 
