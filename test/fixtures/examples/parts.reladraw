@@ -3,9 +3,9 @@
 // `text: (color: …)`.
 
 // All three parts of a node.
-style dim  text: (color: muted)
+style dim  text: (color: theme-muted)
 
-node ledger "Ledger / [dim]append only[/dim]" (color: #cfe8c4)  fill: #142814  border: #486544
+node ledger "Ledger / [dim]append only[/dim]"  fill: theme-primary-subtle  border: theme-primary
 
 // Text on its own.
 node plain "Plain" (color: #ff9d4d)  right of ledger (gap: wide)
@@ -23,9 +23,9 @@ node store "store" (color: #ff9d4d)  right of plain (gap: wide)  icon: database
 
 // An edge's text takes the line's color unless its own brackets say otherwise.
 node worker "Worker"  below remark (gap: wide)  style: traced
-node queue  "Queue"   right of worker (gap: wide)  level with worker
+node queue  "Queue"   18 right of worker
 edge worker -> queue  "inherits the line"  style: traced  from: right  to: left
 
 node reader "Reader"  below worker (gap: wide)
-node cache  "Cache"   right of reader (gap: wide)  level with reader
-edge reader -> cache  "says its own" (color: #d9d9d9)  line: #ff9d4d  from: right  to: left
+node cache  "Cache"   18 right of reader
+edge reader -> cache  "says its own" (color: theme-text)  line: #ff9d4d  from: right  to: left

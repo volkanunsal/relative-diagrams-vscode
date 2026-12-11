@@ -1,31 +1,35 @@
 // Transcribed from a draw.io diagram.
 
 // --- Styles -----------------------------------------------------------------
-style synced     fill: #142814  border: #486544  line: #486544
-style dim        text: (color: muted)
+style synced     fill: theme-primary-subtle  border: theme-primary  line: theme-primary
+style dim        text: (color: theme-muted)
 style backup     border: #d2904e  line: #d2904e
-style dump       fill: #460000  border: #4e4e4e  shape: document
-style invisible  fill: none  border: none
+style dump       fill: theme-secondary-subtle  border: theme-border  shape: document
+
+// The draw.io original draws every line as a curve.
+default edge  line: (path: curved)
 
 
 // --- The hub and its four machines ------------------------------------------
 // The cluster is wrapped in an invisible container so things outside it can be
-// placed against the whole cluster rather than against the hub alone.
+// placed against the whole cluster rather than against the hub alone. Each
+// machine's title and picture are its heading, in the top-left corner, and its
+// folder sits under them.
 
-node cluster ""  style: invisible
+node cluster ""  shape: none
 
 node cluster.hub "Cloud sync"  badge: package  style: synced
 
-node cluster.desktop1       "Desktop 1 / Linux"    above-left of cluster.hub   gap: tight  badge: desktop
+node cluster.desktop1       "Desktop 1 / Linux" (inside top, align: left)    above-left of cluster.hub (gap: tight)   badge: monitor
 node cluster.desktop1.files "shared folder / [dim]synced[/dim]"  style: synced
 
-node cluster.desktop2       "Desktop 2 / Windows"  above-right of cluster.hub  gap: tight  badge: desktop
+node cluster.desktop2       "Desktop 2 / Windows" (inside top, align: left)  above-right of cluster.hub (gap: tight)  badge: monitor
 node cluster.desktop2.files "shared folder / [dim]synced[/dim]"  style: synced
 
-node cluster.laptop1        "Laptop 1 / macOS"     below-left of cluster.hub   gap: tight  badge: laptop
+node cluster.laptop1        "Laptop 1 / macOS" (inside top, align: left)     below-left of cluster.hub (gap: tight)   badge: laptop
 node cluster.laptop1.files  "shared folder / [dim]synced[/dim]"  style: synced
 
-node cluster.laptop2        "Laptop 2 / macOS"     below-right of cluster.hub  gap: tight  badge: laptop
+node cluster.laptop2        "Laptop 2 / macOS" (inside top, align: left)     below-right of cluster.hub (gap: tight)  badge: laptop
 node cluster.laptop2.files  "shared folder / [dim]synced[/dim]"  style: synced
 
 edge cluster.desktop1.files <-> cluster.hub  style: synced  from: right  to: top
@@ -35,41 +39,46 @@ edge cluster.laptop2.files  <-> cluster.hub  style: synced  from: left   to: bot
 
 
 // --- The database dumps -----------------------------------------------------
-// Nothing says how wide the corridor between the server and the machines is.
-// Putting the dumps in between is what pushes those two apart.
+// The dumps sit a wide gap left of the machines, level with the Docker boxes,
+// and the server a gap left of the dumps.
 
-node dumps ""  right of server.docker  left of cluster (gap: wide)  level with server.docker  style: invisible
+node dumps ""  left of cluster (gap: wide)  even with server.docker  shape: none  layout: column
 node dumps.db1 "db dump / (app 1)"  style: dump
 node dumps.db2 "db dump / (app 2)"  style: dump
 
-node dumps_note "Written by nightly cron job." (wrap: 30)  below dumps  gap: tight  shape: none
+node dumps_note "Written by nightly cron job." (wrap: 30)  below dumps (gap: tight)  shape: none
 
 
 // --- The server -------------------------------------------------------------
 
-node server         "Home Server"  left of cluster  badge: desktop  contents: (widths: match)
-node server.mirror  "shared folder / mirror"  style: backup
-node server.deploy  "deploy dir"  below server.mirror  gap: normal
+node server         "Home Server" (inside top, align: left)  left of dumps  even with cluster  badge: monitor
+node server.mirror  "shared folder / mirror"  style: backup  width: server.docker
+node server.deploy  "deploy dir"  below server.mirror  width: server.docker
 
-// The cubes are nodes rather than ornament: two of them are where the dump
+// The boxes are nodes rather than ornament: two of them are where the dump
 // arrows start. The lower pair is centered under the upper three by naming two
 // targets and nothing else.
-node server.docker  "Docker" (at: bottom-center, align: center)  below server.deploy  gap: normal
-node server.docker.a  icon: cube
-node server.docker.b  right of server.docker.a  gap: tight  icon: cube
-node server.docker.db1  right of server.docker.b  gap: tight  icon: cube
-node server.docker.c  below server.docker.a and server.docker.b    gap: tight  icon: cube
-node server.docker.db2  below server.docker.b and server.docker.db1  gap: tight  icon: cube
+node server.docker  "Docker" (inside bottom)  below server.deploy (gap: wide)
+node server.docker.a  icon: box
+node server.docker.b  right of server.docker.a (gap: tight)  icon: box
+node server.docker.db1  right of server.docker.b (gap: tight)  icon: box
+node server.docker.c  below server.docker.a and server.docker.b (gap: tight)  icon: box
+node server.docker.db2  below server.docker.b and server.docker.db1 (gap: tight)  icon: box
 
 edge server.deploy -> server.docker  "compose up"
 
 edge server.docker.db1 -> dumps.db1  from: right  to: left
 edge server.docker.db2 -> dumps.db2  from: right  to: left
 
-// The rclone lines run up the channel between the two left-hand machines, so
-// the dumps arrive through the middle of the cluster rather than across one.
-edge dumps.db1 -> cluster.hub  "rclone"  between cluster.desktop1 and cluster.laptop1  from: right  to: left
-edge dumps.db2 -> cluster.hub  "rclone"  between cluster.desktop1 and cluster.laptop1  from: right  to: left
+// The rclone lines travel together through the channel between the two
+// left-hand machines, so the dumps arrive through the middle of the cluster
+// rather than across one. Each rises from its dump into the bundle and runs
+// level beside the other into the hub. Their texts sit one above the other,
+// where a way straight down from Desktop 1 meets each.
+guide region channel  between cluster.desktop1 and cluster.laptop1
+bundle rclone  via: through channel horizontal  order: one, two
+edge one dumps.db1 -> cluster.hub  "rclone" (straight down from cluster.desktop1)  from: right  to: left  via: rclone
+edge two dumps.db2 -> cluster.hub  "rclone" (straight down from cluster.desktop1)  from: right  to: left  via: rclone
 
 edge cluster.desktop1.files -> server.mirror  "backup script"  style: backup  from: left  to: right
 edge cluster.desktop1.files -> server.deploy  "deploy script"                 from: left  to: right
@@ -77,10 +86,10 @@ edge cluster.desktop1.files -> server.deploy  "deploy script"                 fr
 
 // --- The backup drive -------------------------------------------------------
 
-node drive          "External HD"  left of server  top level with server  badge: disk  contents: (widths: match)
+node drive          "External HD" (inside top, align: left)  left of server  top even with server  badge: hard-drive  layout: column (widths: match)
 node drive.mirror   "shared folder / backup"  style: backup
 node drive.archive  "archive"
 
 edge server.mirror -> drive.mirror  style: backup  from: left  to: right
 
-node drive_note "Swapped with a second drive weekly." (wrap: 22)  left of drive.mirror  gap: tight  shape: none
+node drive_note "Swapped with a second drive weekly." (wrap: 22)  left of drive.mirror (gap: tight)  shape: none

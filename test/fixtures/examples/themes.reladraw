@@ -1,14 +1,14 @@
 // A diagram that states no color of its own, so every color in it is the
-// theme's. Render it in all of them with `./dev.sh themes examples/themes.reladraw`.
+// theme's. Render it in each theme to compare them.
 
-style quiet  text: (color: muted, size: small)
+style quiet  text: (color: theme-muted, size: small)
 
 node web     "Web app"  badge: laptop
-node api     "API server"                          right of web  gap: wide
-node cluster "Workers"                             below api
+node api     "API server"                          10 right of web
+node cluster "Workers" (inside top, align: left)  6 below api
 node cluster.a "worker a"
-node cluster.b "worker b"                          right of cluster.a
-node db      "Records"  icon: database             right of api  gap: wide
+node cluster.b "worker b"                          right of cluster.a (gap: tight)
+node db      "Records"  icon: database             10 right of api
 node note    "Backed up nightly / to cold storage"  below db  shape: none  style: quiet
 
 edge web -> api "HTTPS"
